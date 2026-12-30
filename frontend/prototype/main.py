@@ -133,21 +133,37 @@ class App:
         self.line((76, 72, 89), [(190, 545), (181, 562)], 2)
         self.line((76, 72, 89), [(370, 545), (379, 562)], 2)
 
-        # Neck, soft collar and choker.
-        self.polygon(cubic((245, 405), (240, 442), (244, 481), (258, 493)) +
-                     cubic((258, 493), (270, 501), (290, 501), (302, 493)) +
-                     cubic((302, 493), (316, 480), (320, 442), (315, 405)),
-                     SKIN_SHADE)
-        self.polygon(cubic((251, 412), (250, 447), (254, 478), (265, 488)) +
-                     cubic((265, 488), (275, 495), (289, 495), (298, 488)) +
-                     cubic((298, 488), (309, 476), (311, 447), (309, 412)), SKIN)
-        self.polygon(cubic((224, 468), (246, 452), (314, 452), (336, 468)) +
-                     cubic((336, 468), (327, 491), (233, 491), (224, 468)),
-                     (29, 27, 36))
-        self.line((91, 86, 102), [(235, 474), (260, 468), (300, 468), (325, 474)], 2)
-        self.line((122, 114, 132), [(244, 481), (260, 485), (300, 485), (316, 481)], 1)
-        self.ellipse((174, 168, 188), (272, 470, 16, 13))
-        self.ellipse((224, 217, 232), (276, 472, 8, 7))
+        # Neck: a tapered anatomical shape with side planes, tendons and clavicle.
+        neck = (cubic((244, 405), (241, 430), (239, 470), (251, 491)) +
+                cubic((251, 491), (263, 504), (297, 504), (309, 491)) +
+                cubic((309, 491), (321, 470), (319, 430), (316, 405)))
+        self.polygon(neck, (211, 165, 177), (137, 103, 119), 2)
+        self.polygon(cubic((250, 414), (249, 443), (250, 474), (262, 491)) +
+                     cubic((262, 491), (273, 498), (289, 498), (298, 491)) +
+                     cubic((298, 491), (310, 473), (310, 443), (310, 414)), SKIN)
+        self.polygon(cubic((252, 416), (255, 438), (263, 456), (270, 465)) +
+                     cubic((270, 465), (263, 477), (260, 485), (263, 491)) +
+                     cubic((263, 491), (250, 477), (249, 446), (252, 416)),
+                     (235, 193, 197))
+        self.line((192, 139, 154), [(253, 427), (257, 448), (267, 466)], 2)
+        self.line((192, 139, 154), [(307, 427), (303, 448), (293, 466)], 2)
+        self.line((255, 235, 232), [(261, 480), (273, 486), (287, 486), (299, 480)], 2)
+        # Choker follows the neck in a curved, wrapped band, not a flat oval.
+        choker_top = cubic((225, 466), (248, 451), (312, 451), (335, 466), 22)
+        choker_outer = choker_top + cubic((335, 466), (329, 485), (315, 493), (280, 494), 18) + cubic((280, 494), (245, 493), (231, 485), (225, 466), 18)
+        self.polygon(choker_outer, (25, 23, 33), (13, 12, 19), 2)
+        self.line((104, 98, 117), cubic((232, 469), (254, 459), (306, 459), (328, 469), 20), 2)
+        self.line((71, 66, 83), cubic((234, 477), (258, 488), (302, 488), (326, 477), 20), 2)
+        self.line((174, 164, 185), [(243, 474), (255, 479), (269, 481)], 1)
+        self.line((174, 164, 185), [(317, 474), (305, 479), (291, 481)], 1)
+        # Small layered metal clasp and hanging charm.
+        self.ellipse((18, 17, 26), (267, 468, 26, 22))
+        self.ellipse((153, 145, 169), (270, 469, 20, 17))
+        self.ellipse((224, 218, 235), (274, 470, 12, 10))
+        self.ellipse((255, 247, 252), (277, 471, 5, 4))
+        self.line((166, 157, 181), [(280, 486), (280, 493)], 2)
+        self.ellipse((81, 74, 94), (274, 490, 12, 12))
+        self.ellipse((224, 181, 207), (276, 492, 8, 8))
 
         # Back hair creates a soft frame around the face.
         self.ellipse((83, 79, 99), (128+turn, 105, 304, 342))
@@ -191,24 +207,41 @@ class App:
             ex = (224 if side < 0 else 336) + turn + gx
             ey = 286 + gy
             if eye_open > .3:
-                # soft eye socket and whites
-                self.ellipse((231, 193, 205), (ex-34, ey-25, 68, 55))
-                self.ellipse((255, 250, 250), (ex-31, ey-22, 62, 48))
-                self.ellipse((80, 72, 122), (ex-19, ey-20, 38, 43))
-                self.ellipse((151, 139, 196), (ex-17, ey-19, 34, 39))
-                self.ellipse((184, 170, 218), (ex-15, ey-8, 30, 25))
-                self.ellipse((90, 83, 144), (ex-13, ey-14, 26, 34))
-                self.ellipse((35, 31, 51), (ex-9, ey-12, 18, 31))
-                # Fine lower iris rim and tiny reflected light points.
-                self.ellipse((208, 190, 226), (ex-14, ey+10, 28, 12))
-                self.ellipse((255, 255, 255), (ex-12, ey-15, 13, 14))
-                self.ellipse((255, 224, 238), (ex+7, ey+5, 7, 8))
-                self.ellipse((255, 255, 255), (ex+7, ey-9, 5, 5))
-                self.ellipse((255, 245, 250), (ex-5, ey+13, 3, 3))
-                # upper lash line and delicate lashes
-                self.line((57, 48, 65), [(ex-31, ey-8), (ex-22, ey-22),
-                                         (ex-5, ey-27), (ex+16, ey-24),
-                                         (ex+29, ey-12)], 3)
+                # Sculpted almond-shaped eye socket and tapered sclera.
+                socket = (cubic((ex-35, ey+1), (ex-32, ey-26), (ex-12, ey-34), (ex+8, ey-30), 12) +
+                          cubic((ex+8, ey-30), (ex+27, ey-27), (ex+36, ey-13), (ex+34, ey+4), 12) +
+                          cubic((ex+34, ey+4), (ex+15, ey+22), (ex-14, ey+23), (ex-35, ey+1), 12))
+                self.polygon(socket, (218, 185, 204), (112, 82, 116), 2)
+                white_shape = (cubic((ex-31, ey), (ex-25, ey-22), (ex-8, ey-27), (ex+8, ey-24), 12) +
+                               cubic((ex+8, ey-24), (ex+26, ey-21), (ex+31, ey-8), (ex+29, ey+3), 12) +
+                               cubic((ex+29, ey+3), (ex+10, ey+18), (ex-14, ey+17), (ex-31, ey), 12))
+                self.polygon(white_shape, (255, 248, 250))
+                # Iris is a layered, slightly tapered oval with a dark limbal rim.
+                iris = (cubic((ex-18, ey+2), (ex-20, ey-18), (ex-9, ey-26), (ex+2, ey-25), 12) +
+                        cubic((ex+2, ey-25), (ex+19, ey-22), (ex+21, ey-3), (ex+15, ey+12), 12) +
+                        cubic((ex+15, ey+12), (ex+7, ey+22), (ex-8, ey+20), (ex-18, ey+2), 12))
+                self.polygon(iris, (69, 59, 105), (42, 37, 69), 2)
+                self.ellipse((151, 139, 196), (ex-15, ey-18, 30, 36))
+                self.ellipse((193, 177, 220), (ex-12, ey-5, 24, 22))
+                self.ellipse((91, 79, 143), (ex-11, ey-12, 22, 30))
+                self.ellipse((31, 28, 48), (ex-7, ey-12, 14, 29))
+                # Radial iris facets and lower reflective crescent.
+                for k in range(5):
+                    xx = ex - 10 + k * 5
+                    self.line((190, 173, 220), [(xx, ey+1), (xx+1, ey+9)], 1)
+                self.line((225, 209, 239), [(ex-11, ey+13), (ex, ey+17), (ex+10, ey+12)], 2)
+                self.ellipse((255, 255, 255), (ex-11, ey-16, 12, 13))
+                self.ellipse((255, 226, 242), (ex+7, ey+3, 7, 8))
+                self.ellipse((255, 255, 255), (ex+8, ey-9, 4, 5))
+                self.ellipse((255, 247, 251), (ex-4, ey+13, 3, 3))
+                # Layered upper lashes, outer wing and lower lash accents.
+                self.line((48, 40, 58), [(ex-34, ey-2), (ex-27, ey-19),
+                                         (ex-12, ey-29), (ex+8, ey-31),
+                                         (ex+26, ey-22), (ex+35, ey-7)], 4)
+                self.line((91, 70, 101), [(ex+21, ey-19), (ex+34, ey-29),
+                                           (ex+37, ey-13)], 2)
+                self.line((125, 99, 133), [(ex-27, ey+8), (ex-18, ey+17),
+                                           (ex-7, ey+20)], 1)
                 for k in range(3):
                     self.line((57, 48, 65), [(ex+side*22, ey-17-k),
                                               (ex+side*(28+k*3), ey-23-k*2)], 2)
@@ -250,10 +283,25 @@ class App:
                 self.line((224, 143, 165), [(280+side*(79+k*8)+turn, 335),
                                              (280+side*(84+k*8)+turn, 340)], 1)
 
-        # Hair cap: rounded silhouette, smaller fringe, layered soft locks.
-        self.ellipse(HAIR_DARK, (143+turn, 100, 274, 184))
-        self.ellipse(HAIR, (148+turn, 91, 264, 177))
-        self.ellipse((190, 187, 204), (160+turn, 107, 238, 137))
+        # Voluminous crown: overlapping curved masses create a fluffy silhouette.
+        self.ellipse((75, 70, 91), (126+turn, 91, 308, 220))
+        self.ellipse(HAIR_DARK, (137+turn, 83, 286, 204))
+        self.ellipse((158, 155, 176), (143+turn, 88, 270, 177))
+        self.ellipse(HAIR, (146+turn, 83, 268, 179))
+        # Layered crown tufts break the simple circular cap into soft locks.
+        crown_tufts = [
+            (cubic((154+turn, 173), (139+turn, 135), (155+turn, 91), (198+turn, 91)) +
+             cubic((198+turn, 91), (218+turn, 91), (232+turn, 111), (239+turn, 143)) +
+             [(220+turn, 183), (185+turn, 174)], (183, 180, 199)),
+            (cubic((208+turn, 143), (206+turn, 99), (239+turn, 72), (277+turn, 88)) +
+             cubic((277+turn, 88), (304+turn, 99), (311+turn, 127), (303+turn, 164)) +
+             [(278+turn, 191), (250+turn, 170)], HAIR_LIGHT),
+            (cubic((278+turn, 143), (294+turn, 100), (328+turn, 91), (359+turn, 116)) +
+             cubic((359+turn, 116), (383+turn, 138), (377+turn, 174), (354+turn, 195)) +
+             [(328+turn, 190), (307+turn, 165)], (184, 180, 199)),
+        ]
+        for tuft, shade in crown_tufts:
+            self.polygon(tuft, shade, HAIR_DARK, 2)
         # Side locks frame, but do not cover the eyes or cheeks.
         left_lock = (cubic((174+turn, 183), (139+turn, 231), (151+turn, 301), (185+turn, 342)) +
                      cubic((185+turn, 342), (180+turn, 295), (197+turn, 253), (216+turn, 222)))
@@ -280,13 +328,26 @@ class App:
         for points, color in fringe:
             self.polygon(points, color, HAIR_DARK, 2)
 
-        # Fine strands and highlights give the hair a soft, fluffy finish.
-        self.line((226, 222, 237), [(174+turn, 151), (186+turn, 129),
-                                    (207+turn, 119)], 3)
+        # Many tapered strand strokes add direction, shine and depth.
+        self.line((226, 222, 237), [(154+turn, 164), (165+turn, 137),
+                                    (188+turn, 116), (211+turn, 111)], 3)
         self.line((231, 226, 239), [(244+turn, 139), (257+turn, 119),
-                                    (276+turn, 114)], 3)
+                                    (276+turn, 114), (291+turn, 121)], 3)
         self.line((224, 218, 234), [(305+turn, 132), (324+turn, 122),
-                                    (343+turn, 135)], 3)
+                                    (343+turn, 135), (352+turn, 151)], 3)
+        self.line((119, 115, 137), [(165+turn, 184), (177+turn, 161),
+                                    (194+turn, 149)], 2)
+        self.line((119, 115, 137), [(222+turn, 169), (236+turn, 151),
+                                    (253+turn, 143)], 2)
+        self.line((119, 115, 137), [(294+turn, 164), (312+turn, 147),
+                                    (331+turn, 145)], 2)
+        self.line((119, 115, 137), [(350+turn, 181), (368+turn, 166),
+                                    (380+turn, 168)], 2)
+        # Soft shadow seams between locks.
+        self.line((112, 107, 129), [(199+turn, 181), (215+turn, 198),
+                                    (230+turn, 215)], 2)
+        self.line((112, 107, 129), [(302+turn, 181), (319+turn, 198),
+                                    (333+turn, 214)], 2)
         self.line((234, 229, 242), [(213+turn, 161), (226+turn, 145),
                                     (239+turn, 142)], 2)
         self.line((234, 229, 242), [(319+turn, 155), (337+turn, 151),
