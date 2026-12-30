@@ -1,37 +1,24 @@
-# Character desktop prototype
+# Layered character prototype
 
-A standalone visual experiment for LOCAL AI COMPANION. It does not connect to
-the backend, Ollama, microphone, accounts, or network services.
+This is the first prototype using the Ludo.ai layered character export.
 
-## Run on Pop!_OS / Ubuntu
-
-Python 3.10+:
+## Run
 
 ```bash
 cd frontend/prototype
 python3 -m venv .venv
 source .venv/bin/activate
-python -m pip install --upgrade pip
-python -m pip install -r requirements.txt
+pip install -r requirements.txt
 python main.py
 ```
 
-If pygame reports missing SDL libraries:
+The application loads `assets/ludo_layers.zip` directly. It reads `layers.json`, composites the transparent PNG layers in manifest z-order, and uses the resulting portrait in a resizable Pygame window.
 
-```bash
-sudo apt install python3-venv python3-dev libsdl2-2.0-0
-```
+## Controls
 
-## Interactions
+- Left-click the head: shy reaction.
+- Hold left mouse button and move over the character: petting and floating hearts.
+- Click outside the head: surprised reaction.
+- Esc: close.
 
-- Gentle idle bobbing and head sway.
-- Eyes follow the pointer.
-- Irregular automatic blinking.
-- Left-click the head for a shy reaction.
-- Hold the left mouse button on the head and move to pet.
-- Petting emits floating hearts and triggers a happy expression.
-- Clicking outside the head triggers a surprised reaction.
-
-Close the window to exit. The current character is temporary vector artwork;
-the approved illustration and prepared expression assets can replace it in
-the next visual pass.
+The portrait has a subtle idle bob and sway. This is intentionally a first visual integration pass: the source export's face/eye masks are imperfect, so individual eye/pupil animation is not applied yet. It avoids destructive edits to the source artwork.
