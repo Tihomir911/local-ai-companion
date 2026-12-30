@@ -113,25 +113,54 @@ class App:
         gy = max(-4, min(4, delta.y / H * 15))
         eye_open = .12 if t < self.blink_until else 1.0
 
-        # Torso: rounded shoulders, a soft oversized striped sweater.
-        self.ellipse((29, 27, 37), (91, 563, 378, 145))
-        self.ellipse((30, 28, 38), (78, 478, 404, 260))
-        self.ellipse((53, 49, 65), (91, 486, 378, 224))
-        self.polygon(cubic((92, 520), (135, 480), (190, 472), (280, 478)) +
-                     cubic((280, 478), (370, 472), (425, 480), (468, 520)) +
-                     [(468, 680), (92, 680)], (35, 32, 43))
-        # Fine fabric bands, slightly inset from the silhouette.
-        # Four broad knit bands leave a clean lower margin in the window.
-        for i in range(4):
-            yy = 535 + i * 35
-            pygame.draw.rect(self.canvas, (103, 99, 119) if i % 2 == 0 else (59, 55, 71),
-                             (94, yy, 372, 23), border_radius=7)
-            self.line((119, 115, 135), [(104, yy+3), (456, yy+3)], 1)
-        # Soft shoulder seams and small fabric folds.
-        self.line((145, 137, 158), [(105, 524), (143, 505), (181, 500)], 2)
-        self.line((145, 137, 158), [(455, 524), (417, 505), (379, 500)], 2)
-        self.line((76, 72, 89), [(190, 545), (181, 562)], 2)
-        self.line((76, 72, 89), [(370, 545), (379, 562)], 2)
+        # Sweater silhouette: shoulders, upper arms, sleeves and torso are
+        # separate tailored shapes instead of a single oval with rectangles.
+        self.polygon(cubic((280, 486), (226, 472), (174, 478), (132, 500)) +
+                     cubic((132, 500), (103, 513), (88, 541), (84, 579)) +
+                     cubic((84, 579), (79, 614), (83, 653), (91, 680)) +
+                     [(469, 680)] +
+                     cubic((469, 680), (477, 653), (481, 614), (476, 579)) +
+                     cubic((476, 579), (472, 541), (457, 513), (428, 500)) +
+                     cubic((428, 500), (386, 478), (334, 472), (280, 486)),
+                     (31, 29, 40), (17, 16, 24), 3)
+        # Left and right sleeve caps, with curved outer seams.
+        self.polygon(cubic((128, 501), (104, 511), (91, 536), (89, 571)) +
+                     cubic((89, 571), (111, 578), (133, 572), (151, 554)) +
+                     cubic((151, 554), (158, 532), (153, 514), (128, 501)),
+                     (47, 43, 58), (22, 20, 30), 2)
+        self.polygon(cubic((432, 501), (456, 511), (469, 536), (471, 571)) +
+                     cubic((471, 571), (449, 578), (427, 572), (409, 554)) +
+                     cubic((409, 554), (402, 532), (407, 514), (432, 501)),
+                     (47, 43, 58), (22, 20, 30), 2)
+        # Shoulder yoke and chest panel have their own curved seam lines.
+        self.polygon(cubic((132, 503), (176, 478), (220, 482), (280, 492)) +
+                     cubic((280, 492), (340, 482), (384, 478), (428, 503)) +
+                     cubic((428, 503), (392, 529), (342, 536), (280, 532)) +
+                     cubic((280, 532), (218, 536), (168, 529), (132, 503)),
+                     (42, 39, 53), (87, 80, 99), 2)
+        self.line((139, 132, 153), [(143, 508), (178, 495), (214, 496)], 2)
+        self.line((139, 132, 153), [(417, 508), (382, 495), (346, 496)], 2)
+        self.line((76, 72, 89), [(111, 540), (127, 550), (145, 551)], 2)
+        self.line((76, 72, 89), [(449, 540), (433, 550), (415, 551)], 2)
+        # Knit stripes follow the chest curvature and taper toward the sides.
+        stripe_colors = [(111, 106, 126), (59, 55, 72), (112, 107, 127),
+                         (59, 55, 72), (112, 107, 127)]
+        for i, yy in enumerate((548, 583, 618, 653, 688)):
+            band = (cubic((96, yy), (169, yy-5), (215, yy-2), (280, yy+1), 20) +
+                    cubic((280, yy+1), (345, yy-2), (391, yy-5), (464, yy), 20) +
+                    cubic((464, yy), (450, yy+17), (410, yy+18), (280, yy+17), 20) +
+                    cubic((280, yy+17), (150, yy+18), (110, yy+17), (96, yy), 20))
+            self.polygon(band, stripe_colors[i], None)
+            self.line((143, 137, 158), [(112, yy+3), (170, yy+1), (224, yy+3)], 1)
+            self.line((143, 137, 158), [(448, yy+3), (390, yy+1), (336, yy+3)], 1)
+        # Sleeve folds and soft fabric tension around the armpits.
+        for pts in ([(111, 562), (126, 570), (143, 572)],
+                    [(117, 580), (135, 585), (149, 583)],
+                    [(449, 562), (434, 570), (417, 572)],
+                    [(443, 580), (425, 585), (411, 583)]):
+            self.line((83, 77, 96), pts, 2)
+        self.line((24, 22, 32), [(177, 535), (169, 551), (172, 567)], 2)
+        self.line((24, 22, 32), [(383, 535), (391, 551), (388, 567)], 2)
 
         # Neck: a tapered anatomical shape with side planes, tendons and clavicle.
         neck = (cubic((244, 405), (241, 430), (239, 470), (251, 491)) +
@@ -165,24 +194,52 @@ class App:
         self.ellipse((81, 74, 94), (274, 490, 12, 12))
         self.ellipse((224, 181, 207), (276, 492, 8, 8))
 
-        # Back hair creates a soft frame around the face.
-        self.ellipse((83, 79, 99), (128+turn, 105, 304, 342))
-        self.ellipse(HAIR_DARK, (139+turn, 101, 282, 325))
-        # Cat ears, with rounded inner pink shapes.
-        self.polygon([(163+turn, 190), (137+turn, 79), (235+turn, 142),
-                      (237+turn, 224)], (91, 86, 105), INK, 3)
-        self.polygon([(397+turn, 190), (423+turn, 79), (325+turn, 142),
-                      (323+turn, 224)], (91, 86, 105), INK, 3)
-        self.polygon([(169+turn, 177), (151+turn, 101), (219+turn, 151),
-                      (224+turn, 204)], HAIR, HAIR_DARK, 2)
-        self.polygon([(391+turn, 177), (409+turn, 101), (341+turn, 151),
-                      (336+turn, 204)], HAIR, HAIR_DARK, 2)
-        self.polygon([(174+turn, 166), (160+turn, 115), (209+turn, 151)],
-                     (224, 160, 181))
-        self.polygon([(386+turn, 166), (400+turn, 115), (351+turn, 151)],
-                     (224, 160, 181))
-        self.line((247, 185, 202), [(173+turn, 157), (184+turn, 151)], 2)
-        self.line((247, 185, 202), [(387+turn, 157), (376+turn, 151)], 2)
+        # Rear hair is a deliberate scalloped silhouette, not a circle:
+        # layered locks fan around the head and taper into the nape.
+        back_hair = (cubic((169+turn, 212), (127+turn, 170), (132+turn, 111), (181+turn, 91)) +
+                     cubic((181+turn, 91), (215+turn, 66), (250+turn, 79), (280+turn, 83)) +
+                     cubic((280+turn, 83), (318+turn, 72), (365+turn, 83), (392+turn, 112)) +
+                     cubic((392+turn, 112), (432+turn, 145), (428+turn, 196), (391+turn, 226)) +
+                     cubic((391+turn, 226), (418+turn, 278), (413+turn, 347), (377+turn, 402)) +
+                     cubic((377+turn, 402), (350+turn, 433), (322+turn, 449), (309+turn, 455)) +
+                     cubic((309+turn, 455), (280+turn, 468), (251+turn, 455), (251+turn, 455)) +
+                     cubic((251+turn, 455), (210+turn, 433), (183+turn, 402), (157+turn, 365)) +
+                     cubic((157+turn, 365), (132+turn, 316), (137+turn, 260), (169+turn, 212)))
+        self.polygon(back_hair, (70, 67, 84), (39, 36, 51), 3)
+        # Separate back locks with pointed ends and cool shadow planes.
+        self.polygon(cubic((158+turn, 205), (133+turn, 268), (148+turn, 344), (190+turn, 390)) +
+                     cubic((190+turn, 390), (176+turn, 336), (183+turn, 275), (210+turn, 232)),
+                     (119, 115, 137), (72, 68, 87), 2)
+        self.polygon(cubic((402+turn, 205), (427+turn, 268), (412+turn, 344), (370+turn, 390)) +
+                     cubic((370+turn, 390), (384+turn, 336), (377+turn, 275), (350+turn, 232)),
+                     (119, 115, 137), (72, 68, 87), 2)
+        self.line((157, 151, 176), [(153+turn, 244), (149+turn, 290), (164+turn, 337)], 2)
+        self.line((157, 151, 176), [(407+turn, 244), (411+turn, 290), (396+turn, 337)], 2)
+        # Cat ears sit in front of the rear hair and have layered inner fur.
+        left_ear = (cubic((161+turn, 206), (148+turn, 168), (140+turn, 111), (135+turn, 79)) +
+                    cubic((135+turn, 79), (166+turn, 89), (205+turn, 113), (235+turn, 146)) +
+                    cubic((235+turn, 146), (222+turn, 174), (198+turn, 199), (161+turn, 206)))
+        right_ear = (cubic((399+turn, 206), (412+turn, 168), (420+turn, 111), (425+turn, 79)) +
+                     cubic((425+turn, 79), (394+turn, 89), (355+turn, 113), (325+turn, 146)) +
+                     cubic((325+turn, 146), (338+turn, 174), (362+turn, 199), (399+turn, 206)))
+        self.polygon(left_ear, (73, 68, 87), (35, 32, 45), 3)
+        self.polygon(right_ear, (73, 68, 87), (35, 32, 45), 3)
+        self.polygon(cubic((158+turn, 177), (153+turn, 144), (147+turn, 112), (145+turn, 99)) +
+                     cubic((145+turn, 99), (173+turn, 113), (197+turn, 132), (218+turn, 151)) +
+                     cubic((218+turn, 151), (199+turn, 162), (180+turn, 174), (158+turn, 177)),
+                     (174, 163, 183), (106, 98, 119), 2)
+        self.polygon(cubic((402+turn, 177), (407+turn, 144), (413+turn, 112), (415+turn, 99)) +
+                     cubic((415+turn, 99), (387+turn, 113), (363+turn, 132), (342+turn, 151)) +
+                     cubic((342+turn, 151), (361+turn, 162), (380+turn, 174), (402+turn, 177)),
+                     (174, 163, 183), (106, 98, 119), 2)
+        self.polygon([(160+turn, 164), (151+turn, 116), (193+turn, 145),
+                      (207+turn, 155), (176+turn, 168)], (226, 164, 190))
+        self.polygon([(400+turn, 164), (409+turn, 116), (367+turn, 145),
+                      (353+turn, 155), (384+turn, 168)], (226, 164, 190))
+        self.line((255, 202, 219), [(150+turn, 119), (164+turn, 128), (181+turn, 140)], 2)
+        self.line((255, 202, 219), [(410+turn, 119), (396+turn, 128), (379+turn, 140)], 2)
+        self.line((120, 111, 139), [(158+turn, 179), (177+turn, 188), (195+turn, 185)], 2)
+        self.line((120, 111, 139), [(402+turn, 179), (383+turn, 188), (365+turn, 185)], 2)
 
         # Face: gentle cheeks and a tapered chin, with warm shadow at the edge.
         face = (cubic((169+turn, 216), (171+turn, 164), (216+turn, 137), (280+turn, 137)) +
@@ -253,11 +310,11 @@ class App:
             self.line((105, 83, 112), [(ex-24, brow_y+3), (ex-11, brow_y-4),
                                        (ex+7, brow_y-5), (ex+23, brow_y+1)], 3)
 
-        # Tiny nose, mouth and cheek blush.
-        # Tiny button nose with a soft highlight rather than a hard dot.
-        self.ellipse((225, 163, 174), (274+turn, 327+gy, 12, 7))
-        self.ellipse((255, 204, 207), (268+turn, 329+gy, 8, 4))
-        self.ellipse((255, 239, 239), (274+turn, 326+gy, 5, 3))
+        # Small open triangular nose: two soft nostril wings and a broken bridge.
+        self.line((202, 145, 158), [(277+turn, 324+gy), (272+turn, 332+gy),
+                                    (280+turn, 335+gy), (288+turn, 331+gy)], 2)
+        self.line((255, 239, 239), [(278+turn, 325+gy), (275+turn, 329+gy)], 1)
+        self.line((185, 132, 149), [(270+turn, 334+gy), (273+turn, 336+gy)], 1)
         if self.expression in ("happy", "love"):
             self.line((132, 75, 91), [(266+turn, 359), (274+turn, 367),
                                       (280+turn, 369), (286+turn, 367),
