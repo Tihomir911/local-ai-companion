@@ -100,163 +100,194 @@ class App:
         self.expression, self.expression_until = name, self.now() + duration
 
     def draw_character(self, t):
-        cx = 280 + math.sin(t * .72) * 3.2
-        cy = 286 + math.sin(t * 1.55) * 2.2
-        turn = math.sin(t * .53) * 2.5
+        # A softer, more character-like silhouette. Keep all geometry in the
+        # 560x680 logical canvas so the existing mouse and petting logic stays intact.
+        cx = 280 + math.sin(t * .72) * 2.4
+        cy = 286 + math.sin(t * 1.55) * 1.7
+        turn = math.sin(t * .53) * 2.0
         if self.pet:
-            turn += math.sin(t * 8) * 1.4
+            turn += math.sin(t * 8) * 1.1
 
         delta = self.mouse - pygame.Vector2(cx, cy)
-        gx = max(-7, min(7, delta.x / W * 22))
-        gy = max(-4, min(4, delta.y / H * 16))
+        gx = max(-7, min(7, delta.x / W * 21))
+        gy = max(-4, min(4, delta.y / H * 15))
         eye_open = .12 if t < self.blink_until else 1.0
 
-        # Soft silhouette shadow and shoulders.
-        self.ellipse((30, 28, 38), (91, 565, 378, 145))
-        self.ellipse(INK, (75, 445, 410, 315))
-        self.ellipse((57, 53, 69), (91, 478, 378, 220))
-        # Striped oversized top, with a rounded collar.
+        # Torso: rounded shoulders, a soft oversized striped sweater.
+        self.ellipse((29, 27, 37), (91, 563, 378, 145))
+        self.ellipse((30, 28, 38), (78, 478, 404, 260))
+        self.ellipse((53, 49, 65), (91, 486, 378, 224))
+        self.polygon(cubic((92, 520), (135, 480), (190, 472), (280, 478)) +
+                     cubic((280, 478), (370, 472), (425, 480), (468, 520)) +
+                     [(468, 680), (92, 680)], (35, 32, 43))
+        # Fine fabric bands, slightly inset from the silhouette.
         for i in range(5):
-            yy = 505 + i * 43
-            pygame.draw.rect(self.canvas, STRIPE if i % 2 == 0 else (66, 62, 78),
-                             (82, yy, 396, 27))
-        self.ellipse((49, 45, 59), (190, 463, 180, 75))
-        self.ellipse((24, 22, 30), (205, 456, 150, 48))
-        self.ellipse((102, 96, 116), (214, 458, 132, 35))
+            yy = 535 + i * 35
+            pygame.draw.rect(self.canvas, (103, 99, 119) if i % 2 == 0 else (59, 55, 71),
+                             (94, yy, 372, 23), border_radius=5)
+        self.line((125, 119, 139), [(105, 524), (143, 505), (181, 500)], 2)
+        self.line((125, 119, 139), [(455, 524), (417, 505), (379, 500)], 2)
 
-        # Neck and a thin black choker with a small silver charm.
-        pygame.draw.rect(self.canvas, SKIN_SHADE, (245, 420, 70, 87), border_radius=24)
-        pygame.draw.rect(self.canvas, SKIN, (250, 414, 60, 83), border_radius=22)
-        pygame.draw.rect(self.canvas, (31, 29, 38), (237, 467, 86, 17), border_radius=7)
-        pygame.draw.rect(self.canvas, (164, 159, 178), (275, 470, 10, 12), border_radius=3)
-        pygame.draw.circle(self.canvas, (224, 218, 231), (280, 476), 3)
+        # Neck, soft collar and choker.
+        self.polygon(cubic((245, 405), (240, 442), (244, 481), (258, 493)) +
+                     cubic((258, 493), (270, 501), (290, 501), (302, 493)) +
+                     cubic((302, 493), (316, 480), (320, 442), (315, 405)),
+                     SKIN_SHADE)
+        self.polygon(cubic((251, 412), (250, 447), (254, 478), (265, 488)) +
+                     cubic((265, 488), (275, 495), (289, 495), (298, 488)) +
+                     cubic((298, 488), (309, 476), (311, 447), (309, 412)), SKIN)
+        self.polygon(cubic((224, 468), (246, 452), (314, 452), (336, 468)) +
+                     cubic((336, 468), (327, 491), (233, 491), (224, 468)),
+                     (29, 27, 36))
+        self.line((91, 86, 102), [(235, 474), (260, 468), (300, 468), (325, 474)], 2)
+        self.ellipse((174, 168, 188), (272, 470, 16, 13))
+        self.ellipse((224, 217, 232), (276, 472, 8, 7))
 
-        # Back hair, side volume and cat ears.
-        self.ellipse(HAIR_DARK, (139 + turn, 110, 282, 325))
-        self.polygon([(164+turn, 211), (125+turn, 78), (231+turn, 151),
-                      (235+turn, 250)], INK, HAIR_DARK, 3)
-        self.polygon([(396+turn, 211), (435+turn, 78), (329+turn, 151),
-                      (325+turn, 250)], INK, HAIR_DARK, 3)
-        self.polygon([(171+turn, 188), (143+turn, 93), (220+turn, 150),
-                      (224+turn, 220)], HAIR, HAIR_DARK, 2)
-        self.polygon([(389+turn, 188), (417+turn, 93), (340+turn, 150),
-                      (336+turn, 220)], HAIR, HAIR_DARK, 2)
-        self.polygon([(177+turn, 173), (154+turn, 111), (205+turn, 151)],
-                     (207, 151, 174))
-        self.polygon([(383+turn, 173), (406+turn, 111), (355+turn, 151)],
-                     (207, 151, 174))
+        # Back hair creates a soft frame around the face.
+        self.ellipse((83, 79, 99), (128+turn, 105, 304, 342))
+        self.ellipse(HAIR_DARK, (139+turn, 101, 282, 325))
+        # Cat ears, with rounded inner pink shapes.
+        self.polygon([(163+turn, 190), (137+turn, 79), (235+turn, 142),
+                      (237+turn, 224)], (91, 86, 105), INK, 3)
+        self.polygon([(397+turn, 190), (423+turn, 79), (325+turn, 142),
+                      (323+turn, 224)], (91, 86, 105), INK, 3)
+        self.polygon([(169+turn, 177), (151+turn, 101), (219+turn, 151),
+                      (224+turn, 204)], HAIR, HAIR_DARK, 2)
+        self.polygon([(391+turn, 177), (409+turn, 101), (341+turn, 151),
+                      (336+turn, 204)], HAIR, HAIR_DARK, 2)
+        self.polygon([(174+turn, 166), (160+turn, 115), (209+turn, 151)],
+                     (224, 160, 181))
+        self.polygon([(386+turn, 166), (400+turn, 115), (351+turn, 151)],
+                     (224, 160, 181))
+        self.line((247, 185, 202), [(173+turn, 157), (184+turn, 151)], 2)
+        self.line((247, 185, 202), [(387+turn, 157), (376+turn, 151)], 2)
 
-        # Face: tapered jaw instead of a circular placeholder.
-        face = [(160+turn, 218), (177+turn, 169), (218+turn, 143),
-                (280+turn, 137), (342+turn, 143), (383+turn, 169),
-                (400+turn, 218), (391+turn, 331), (363+turn, 393),
-                (325+turn, 426), (280+turn, 438), (235+turn, 426),
-                (197+turn, 393), (169+turn, 331)]
-        self.polygon(face, SKIN_SHADE, (90, 67, 79), 2)
-        inner = [(164+turn, 218), (181+turn, 174), (220+turn, 150),
-                 (280+turn, 145), (340+turn, 150), (379+turn, 174),
-                 (396+turn, 218), (386+turn, 326), (359+turn, 386),
-                 (322+turn, 418), (280+turn, 429), (238+turn, 418),
-                 (201+turn, 386), (174+turn, 326)]
+        # Face: gentle cheeks and a tapered chin, with warm shadow at the edge.
+        face = (cubic((169+turn, 216), (171+turn, 164), (216+turn, 137), (280+turn, 137)) +
+                cubic((280+turn, 137), (344+turn, 137), (389+turn, 164), (391+turn, 216)) +
+                cubic((391+turn, 216), (399+turn, 318), (372+turn, 399), (280+turn, 431)) +
+                cubic((280+turn, 431), (188+turn, 399), (161+turn, 318), (169+turn, 216)))
+        self.polygon(face, (224, 184, 191), (105, 78, 91), 2)
+        inner = (cubic((174+turn, 216), (177+turn, 170), (219+turn, 147), (280+turn, 147)) +
+                 cubic((280+turn, 147), (341+turn, 147), (383+turn, 170), (386+turn, 216)) +
+                 cubic((386+turn, 216), (392+turn, 313), (365+turn, 390), (280+turn, 420)) +
+                 cubic((280+turn, 420), (195+turn, 390), (168+turn, 313), (174+turn, 216)))
         self.polygon(inner, SKIN)
-        self.ellipse((255, 230, 231), (206+turn, 188, 74, 28))
-        self.ellipse((255, 230, 231), (280+turn, 188, 74, 28))
+        # Gentle face lighting and ears.
+        self.ellipse((255, 234, 232), (202+turn, 205, 156, 122))
+        self.polygon([(174+turn, 285), (153+turn, 277), (158+turn, 326),
+                      (181+turn, 345)], SKIN_SHADE)
+        self.polygon([(386+turn, 285), (407+turn, 277), (402+turn, 326),
+                      (379+turn, 345)], SKIN_SHADE)
 
-        # Ears.
-        self.polygon([(163+turn, 285), (145+turn, 276), (150+turn, 326),
-                      (174+turn, 344)], SKIN_SHADE)
-        self.polygon([(397+turn, 285), (415+turn, 276), (410+turn, 326),
-                      (386+turn, 344)], SKIN_SHADE)
-
-        # Eyes with lavender irises, layered highlights and expressive brows.
+        # Eyes are intentionally larger and fully visible below the fringe.
         for side in (-1, 1):
-            ex = 225 if side < 0 else 335
-            ex += turn + gx
+            ex = (224 if side < 0 else 336) + turn + gx
             ey = 286 + gy
             if eye_open > .3:
-                self.ellipse((255, 248, 249), (ex-29, ey-19, 58, 42))
-                self.ellipse(EYE_DARK, (ex-17, ey-17, 34, 39))
-                self.ellipse(EYE, (ex-15, ey-16, 30, 35))
-                self.ellipse((83, 81, 132), (ex-10, ey-10, 20, 26))
-                self.ellipse((34, 31, 46), (ex-7, ey-8, 14, 26))
-                self.ellipse(WHITE, (ex-10, ey-12, 9, 10))
-                self.ellipse((232, 224, 245), (ex+5, ey+5, 6, 7))
-                self.ellipse((239, 190, 205), (ex-25, ey+14, 11, 5))
-                self.line(INK, [(ex-31, ey-12), (ex-19, ey-24), (ex-4, ey-27),
-                                (ex+15, ey-23), (ex+29, ey-12)], 3)
+                # soft eye socket and whites
+                self.ellipse((231, 193, 205), (ex-34, ey-25, 68, 55))
+                self.ellipse((255, 250, 250), (ex-31, ey-22, 62, 48))
+                self.ellipse((80, 72, 122), (ex-19, ey-20, 38, 43))
+                self.ellipse((151, 139, 196), (ex-17, ey-19, 34, 39))
+                self.ellipse((90, 83, 144), (ex-13, ey-14, 26, 34))
+                self.ellipse((35, 31, 51), (ex-9, ey-12, 18, 31))
+                self.ellipse((255, 255, 255), (ex-12, ey-15, 13, 14))
+                self.ellipse((255, 224, 238), (ex+7, ey+5, 7, 8))
+                self.ellipse((255, 255, 255), (ex+7, ey-9, 5, 5))
+                # upper lash line and delicate lashes
+                self.line((57, 48, 65), [(ex-31, ey-8), (ex-22, ey-22),
+                                         (ex-5, ey-27), (ex+16, ey-24),
+                                         (ex+29, ey-12)], 3)
                 for k in range(3):
-                    self.line(INK, [(ex+side*22, ey-15-k*2),
-                                    (ex+side*(29+k*3), ey-22-k*2)], 2)
+                    self.line((57, 48, 65), [(ex+side*22, ey-17-k),
+                                              (ex+side*(28+k*3), ey-23-k*2)], 2)
             else:
-                self.line(EYE_DARK, [(ex-27, ey), (ex-14, ey+6),
-                                     (ex, ey+8), (ex+14, ey+6), (ex+27, ey)], 3)
-            brow_y = ey - (39 if eye_open > .3 else 24)
-            self.line(HAIR_DARK, [(ex-25, brow_y+3), (ex-9, brow_y-3),
-                                  (ex+10, brow_y-2), (ex+25, brow_y+4)], 3)
+                self.line((74, 61, 83), [(ex-28, ey), (ex-14, ey+7),
+                                         (ex, ey+8), (ex+14, ey+7), (ex+28, ey)], 3)
+            # soft arched brows
+            brow_y = ey - (43 if eye_open > .3 else 27)
+            self.line((105, 83, 112), [(ex-24, brow_y+3), (ex-11, brow_y-4),
+                                       (ex+7, brow_y-5), (ex+23, brow_y+1)], 3)
 
-        # Nose, mouth and cheek tint.
-        self.ellipse((222, 164, 174), (274+turn, 326+gy, 12, 7))
+        # Tiny nose, mouth and cheek blush.
+        self.ellipse((225, 163, 174), (274+turn, 327+gy, 12, 7))
+        self.ellipse((255, 204, 207), (268+turn, 329+gy, 8, 4))
         if self.expression in ("happy", "love"):
-            self.line((128, 77, 91), [(267+turn, 359), (280+turn, 368),
-                                      (293+turn, 359)], 3)
+            self.line((132, 75, 91), [(266+turn, 359), (274+turn, 367),
+                                      (280+turn, 369), (286+turn, 367),
+                                      (294+turn, 359)], 3)
         elif self.expression == "surprised":
-            self.ellipse((132, 76, 91), (274+turn, 354, 13, 20))
+            self.ellipse((132, 76, 91), (274+turn, 354, 13, 19))
+            self.ellipse((244, 157, 170), (277+turn, 356, 7, 8))
         elif self.expression == "annoyed":
-            self.line((128, 77, 91), [(267+turn, 363), (280+turn, 359),
-                                      (293+turn, 363)], 3)
+            self.line((132, 75, 91), [(267+turn, 364), (280+turn, 360),
+                                      (293+turn, 364)], 3)
         else:
-            self.line((128, 77, 91), [(269+turn, 362), (280+turn, 365),
-                                      (291+turn, 362)], 2)
+            self.line((132, 75, 91), [(267+turn, 361), (274+turn, 365),
+                                      (280+turn, 366), (286+turn, 365),
+                                      (293+turn, 361)], 2)
 
-        if self.expression in ("blush", "happy", "love") or self.pet:
-            for side in (-1, 1):
-                self.ellipse((239, 151, 171), (280+side*83+turn, 337, 31, 13))
-                for k in range(3):
-                    self.line((215, 125, 151),
-                              [(280+side*(78+k*8)+turn, 339),
-                               (280+side*(83+k*8)+turn, 345)], 1)
+        # Soft blush is always faintly present; stronger while being petted.
+        blush_alpha = 0.72 if self.expression in ("blush", "happy", "love") or self.pet else 0.34
+        cheek = (239, 151, 177) if blush_alpha > .5 else (247, 187, 198)
+        self.ellipse(cheek, (185+turn, 330, 42, 17))
+        self.ellipse(cheek, (333+turn, 330, 42, 17))
+        for side in (-1, 1):
+            for k in range(3):
+                self.line((224, 143, 165), [(280+side*(79+k*8)+turn, 335),
+                                             (280+side*(84+k*8)+turn, 340)], 1)
 
-        # Fluffy silver hair cap and deliberately separated locks.
-        self.ellipse(HAIR_DARK, (143+turn, 104, 274, 176))
-        self.ellipse(HAIR, (149+turn, 91, 262, 174))
-        # Side locks frame the cheeks.
-        left_lock = cubic((177+turn, 175), (133+turn, 230), (160+turn, 337),
-                          (198+turn, 375)) + cubic((198+turn, 375), (176+turn, 307),
-                          (208+turn, 258), (225+turn, 220))
+        # Hair cap: rounded silhouette, smaller fringe, layered soft locks.
+        self.ellipse(HAIR_DARK, (143+turn, 100, 274, 184))
+        self.ellipse(HAIR, (148+turn, 91, 264, 177))
+        self.ellipse((190, 187, 204), (160+turn, 107, 238, 137))
+        # Side locks frame, but do not cover the eyes or cheeks.
+        left_lock = (cubic((174+turn, 183), (139+turn, 231), (151+turn, 301), (185+turn, 342)) +
+                     cubic((185+turn, 342), (180+turn, 295), (197+turn, 253), (216+turn, 222)))
         self.polygon(left_lock, HAIR, HAIR_DARK, 2)
-        right_lock = cubic((383+turn, 175), (427+turn, 230), (400+turn, 337),
-                           (362+turn, 375)) + cubic((362+turn, 375), (384+turn, 307),
-                           (352+turn, 258), (335+turn, 220))
+        right_lock = (cubic((386+turn, 183), (421+turn, 231), (409+turn, 301), (375+turn, 342)) +
+                      cubic((375+turn, 342), (380+turn, 295), (363+turn, 253), (344+turn, 222)))
         self.polygon(right_lock, HAIR, HAIR_DARK, 2)
-        # Layered bangs: asymmetrical, soft pointed tufts.
-        bangs = [
-            ([(157,181),(164,119),(208,108),(245,154),(235,224),(205,247),(197,194)], HAIR),
-            ([(190,157),(211,99),(263,99),(285,154),(274,230),(250,248),(244,181)], HAIR_LIGHT),
-            ([(245,145),(282,91),(328,105),(343,161),(326,225),(302,246),(291,179)], HAIR),
-            ([(303,151),(350,108),(393,130),(401,191),(370,247),(348,224),(355,177)], HAIR_SHADOW),
-        ]
-        for points, color in bangs:
-            pts = [(x+turn, y) for x, y in points]
-            self.polygon(pts, color, HAIR_DARK, 2)
-        # Fine strand highlights.
-        self.line((224, 220, 232), [(184+turn, 157), (193+turn, 132),
-                                   (216+turn, 119)], 3)
-        self.line((226, 222, 236), [(250+turn, 139), (263+turn, 119),
-                                   (278+turn, 111)], 3)
-        self.line((157, 153, 177), [(318+turn, 132), (342+turn, 121),
-                                   (365+turn, 139)], 2)
-        self.line(HAIR_DARK, [(153+turn, 204), (144+turn, 264),
-                              (162+turn, 315)], 3)
-        self.line(HAIR_DARK, [(407+turn, 204), (416+turn, 264),
-                              (398+turn, 315)], 3)
 
-        # Tiny hair clip and soft shine accents.
-        pygame.draw.line(self.canvas, (111, 106, 128),
-                         (356+round(turn), 172), (372+round(turn), 188), 4)
-        pygame.draw.line(self.canvas, (111, 106, 128),
-                         (372+round(turn), 172), (356+round(turn), 188), 4)
-        self.ellipse((235, 231, 242), (205+turn, 104, 28, 8))
-        self.ellipse((235, 231, 242), (292+turn, 96, 20, 6))
+        # Fringe: several curved tufts with open space above the eyes.
+        fringe = [
+            (cubic((153+turn, 190), (151+turn, 143), (177+turn, 113), (211+turn, 111)) +
+             cubic((211+turn, 111), (229+turn, 112), (242+turn, 139), (246+turn, 177)) +
+             [(232+turn, 216), (211+turn, 197), (192+turn, 182)], HAIR),
+            (cubic((202+turn, 154), (211+turn, 112), (244+turn, 91), (274+turn, 101)) +
+             cubic((274+turn, 101), (294+turn, 110), (302+turn, 143), (300+turn, 181)) +
+             [(282+turn, 213), (267+turn, 187), (247+turn, 176)], HAIR_LIGHT),
+            (cubic((271+turn, 151), (289+turn, 111), (321+turn, 103), (346+turn, 121)) +
+             cubic((346+turn, 121), (365+turn, 139), (366+turn, 171), (353+turn, 205)) +
+             [(331+turn, 218), (316+turn, 185), (300+turn, 177)], HAIR),
+            (cubic((333+turn, 170), (354+turn, 132), (383+turn, 131), (402+turn, 157)) +
+             cubic((402+turn, 157), (414+turn, 188), (398+turn, 220), (375+turn, 239)) +
+             [(360+turn, 210), (348+turn, 190)], HAIR_SHADOW),
+        ]
+        for points, color in fringe:
+            self.polygon(points, color, HAIR_DARK, 2)
+
+        # Fine strands and highlights give the hair a soft, fluffy finish.
+        self.line((226, 222, 237), [(174+turn, 151), (186+turn, 129),
+                                    (207+turn, 119)], 3)
+        self.line((231, 226, 239), [(244+turn, 139), (257+turn, 119),
+                                    (276+turn, 114)], 3)
+        self.line((224, 218, 234), [(305+turn, 132), (324+turn, 122),
+                                    (343+turn, 135)], 3)
+        self.line((145, 141, 164), [(160+turn, 213), (154+turn, 254),
+                                    (166+turn, 291)], 2)
+        self.line((145, 141, 164), [(400+turn, 213), (406+turn, 254),
+                                    (394+turn, 291)], 2)
+        # Small star-shaped hair pin, replacing the harsh X mark.
+        pin = (365+round(turn), 184)
+        for angle in (0, math.pi/2, math.pi, 3*math.pi/2):
+            ex = pin[0] + math.cos(angle) * 8
+            ey = pin[1] + math.sin(angle) * 8
+            self.line((246, 205, 222), [pin, (ex, ey)], 3)
+        self.ellipse((255, 233, 244), (pin[0]-3, pin[1]-3, 6, 6))
+        self.ellipse((240, 235, 246), (201+turn, 105, 25, 7))
+        self.ellipse((240, 235, 246), (291+turn, 99, 20, 6))
 
     def update(self, dt):
         t = self.now()
