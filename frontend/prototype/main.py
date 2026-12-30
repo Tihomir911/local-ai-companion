@@ -121,12 +121,17 @@ class App:
                      cubic((280, 478), (370, 472), (425, 480), (468, 520)) +
                      [(468, 680), (92, 680)], (35, 32, 43))
         # Fine fabric bands, slightly inset from the silhouette.
-        for i in range(5):
+        # Four broad knit bands leave a clean lower margin in the window.
+        for i in range(4):
             yy = 535 + i * 35
             pygame.draw.rect(self.canvas, (103, 99, 119) if i % 2 == 0 else (59, 55, 71),
-                             (94, yy, 372, 23), border_radius=5)
-        self.line((125, 119, 139), [(105, 524), (143, 505), (181, 500)], 2)
-        self.line((125, 119, 139), [(455, 524), (417, 505), (379, 500)], 2)
+                             (94, yy, 372, 23), border_radius=7)
+            self.line((119, 115, 135), [(104, yy+3), (456, yy+3)], 1)
+        # Soft shoulder seams and small fabric folds.
+        self.line((145, 137, 158), [(105, 524), (143, 505), (181, 500)], 2)
+        self.line((145, 137, 158), [(455, 524), (417, 505), (379, 500)], 2)
+        self.line((76, 72, 89), [(190, 545), (181, 562)], 2)
+        self.line((76, 72, 89), [(370, 545), (379, 562)], 2)
 
         # Neck, soft collar and choker.
         self.polygon(cubic((245, 405), (240, 442), (244, 481), (258, 493)) +
@@ -140,6 +145,7 @@ class App:
                      cubic((336, 468), (327, 491), (233, 491), (224, 468)),
                      (29, 27, 36))
         self.line((91, 86, 102), [(235, 474), (260, 468), (300, 468), (325, 474)], 2)
+        self.line((122, 114, 132), [(244, 481), (260, 485), (300, 485), (316, 481)], 1)
         self.ellipse((174, 168, 188), (272, 470, 16, 13))
         self.ellipse((224, 217, 232), (276, 472, 8, 7))
 
@@ -190,11 +196,15 @@ class App:
                 self.ellipse((255, 250, 250), (ex-31, ey-22, 62, 48))
                 self.ellipse((80, 72, 122), (ex-19, ey-20, 38, 43))
                 self.ellipse((151, 139, 196), (ex-17, ey-19, 34, 39))
+                self.ellipse((184, 170, 218), (ex-15, ey-8, 30, 25))
                 self.ellipse((90, 83, 144), (ex-13, ey-14, 26, 34))
                 self.ellipse((35, 31, 51), (ex-9, ey-12, 18, 31))
+                # Fine lower iris rim and tiny reflected light points.
+                self.ellipse((208, 190, 226), (ex-14, ey+10, 28, 12))
                 self.ellipse((255, 255, 255), (ex-12, ey-15, 13, 14))
                 self.ellipse((255, 224, 238), (ex+7, ey+5, 7, 8))
                 self.ellipse((255, 255, 255), (ex+7, ey-9, 5, 5))
+                self.ellipse((255, 245, 250), (ex-5, ey+13, 3, 3))
                 # upper lash line and delicate lashes
                 self.line((57, 48, 65), [(ex-31, ey-8), (ex-22, ey-22),
                                          (ex-5, ey-27), (ex+16, ey-24),
@@ -211,8 +221,10 @@ class App:
                                        (ex+7, brow_y-5), (ex+23, brow_y+1)], 3)
 
         # Tiny nose, mouth and cheek blush.
+        # Tiny button nose with a soft highlight rather than a hard dot.
         self.ellipse((225, 163, 174), (274+turn, 327+gy, 12, 7))
         self.ellipse((255, 204, 207), (268+turn, 329+gy, 8, 4))
+        self.ellipse((255, 239, 239), (274+turn, 326+gy, 5, 3))
         if self.expression in ("happy", "love"):
             self.line((132, 75, 91), [(266+turn, 359), (274+turn, 367),
                                       (280+turn, 369), (286+turn, 367),
@@ -275,6 +287,10 @@ class App:
                                     (276+turn, 114)], 3)
         self.line((224, 218, 234), [(305+turn, 132), (324+turn, 122),
                                     (343+turn, 135)], 3)
+        self.line((234, 229, 242), [(213+turn, 161), (226+turn, 145),
+                                    (239+turn, 142)], 2)
+        self.line((234, 229, 242), [(319+turn, 155), (337+turn, 151),
+                                    (349+turn, 164)], 2)
         self.line((145, 141, 164), [(160+turn, 213), (154+turn, 254),
                                     (166+turn, 291)], 2)
         self.line((145, 141, 164), [(400+turn, 213), (406+turn, 254),
