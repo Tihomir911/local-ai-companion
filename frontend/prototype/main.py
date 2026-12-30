@@ -369,21 +369,43 @@ class App:
 
         # Fringe: several curved tufts with open space above the eyes.
         fringe = [
-            (cubic((153+turn, 190), (151+turn, 143), (177+turn, 113), (211+turn, 111)) +
-             cubic((211+turn, 111), (229+turn, 112), (242+turn, 139), (246+turn, 177)) +
-             [(232+turn, 216), (211+turn, 197), (192+turn, 182)], HAIR),
-            (cubic((202+turn, 154), (211+turn, 112), (244+turn, 91), (274+turn, 101)) +
-             cubic((274+turn, 101), (294+turn, 110), (302+turn, 143), (300+turn, 181)) +
-             [(282+turn, 213), (267+turn, 187), (247+turn, 176)], HAIR_LIGHT),
-            (cubic((271+turn, 151), (289+turn, 111), (321+turn, 103), (346+turn, 121)) +
-             cubic((346+turn, 121), (365+turn, 139), (366+turn, 171), (353+turn, 205)) +
-             [(331+turn, 218), (316+turn, 185), (300+turn, 177)], HAIR),
-            (cubic((333+turn, 170), (354+turn, 132), (383+turn, 131), (402+turn, 157)) +
-             cubic((402+turn, 157), (414+turn, 188), (398+turn, 220), (375+turn, 239)) +
-             [(360+turn, 210), (348+turn, 190)], HAIR_SHADOW),
+            # Left outer sweep, broken into tapered overlapping locks.
+            (cubic((151+turn, 190), (145+turn, 151), (162+turn, 119), (195+turn, 108)) +
+             cubic((195+turn, 108), (209+turn, 105), (222+turn, 121), (229+turn, 151)) +
+             [(216+turn, 179), (202+turn, 165), (190+turn, 155), (176+turn, 174)], (160, 156, 177)),
+            (cubic((177+turn, 163), (181+turn, 129), (204+turn, 111), (226+turn, 116)) +
+             cubic((226+turn, 116), (241+turn, 126), (245+turn, 151), (243+turn, 181)) +
+             [(224+turn, 213), (207+turn, 190), (195+turn, 180)], HAIR_LIGHT),
+            (cubic((205+turn, 153), (208+turn, 118), (229+turn, 94), (252+turn, 98)) +
+             cubic((252+turn, 98), (268+turn, 105), (273+turn, 130), (268+turn, 159)) +
+             [(249+turn, 190), (232+turn, 171), (220+turn, 163)], (192, 188, 207)),
+            # Center locks form a broken, layered fringe with pointed ends.
+            (cubic((238+turn, 145), (244+turn, 111), (263+turn, 94), (284+turn, 101)) +
+             cubic((284+turn, 101), (300+turn, 110), (302+turn, 137), (294+turn, 166)) +
+             [(276+turn, 196), (263+turn, 174), (251+turn, 162)], HAIR_LIGHT),
+            (cubic((276+turn, 147), (286+turn, 112), (309+turn, 101), (329+turn, 115)) +
+             cubic((329+turn, 115), (345+turn, 130), (343+turn, 157), (329+turn, 184)) +
+             [(307+turn, 211), (297+turn, 184), (289+turn, 168)], (181, 177, 195)),
+            (cubic((311+turn, 153), (323+turn, 121), (348+turn, 115), (367+turn, 133)) +
+             cubic((367+turn, 133), (382+turn, 153), (373+turn, 184), (353+turn, 207)) +
+             [(335+turn, 222), (328+turn, 190), (323+turn, 175)], HAIR),
+            # Right outer side lock sweeps across the temple.
+            (cubic((354+turn, 166), (370+turn, 140), (390+turn, 144), (404+turn, 165)) +
+             cubic((404+turn, 165), (410+turn, 192), (393+turn, 220), (373+turn, 239)) +
+             [(359+turn, 211), (351+turn, 188)], HAIR_SHADOW),
         ]
         for points, color in fringe:
-            self.polygon(points, color, HAIR_DARK, 2)
+            self.polygon(points, color, (79, 75, 96), 2)
+        # Fine engraved strand seams between individual fringe locks.
+        for strand in (
+            [(162+turn, 159), (174+turn, 137), (190+turn, 124)],
+            [(199+turn, 158), (209+turn, 135), (224+turn, 124)],
+            [(236+turn, 151), (247+turn, 128), (260+turn, 116)],
+            [(274+turn, 151), (286+turn, 128), (302+turn, 119)],
+            [(311+turn, 159), (325+turn, 140), (341+turn, 136)],
+            [(350+turn, 176), (365+turn, 157), (380+turn, 158)],
+        ):
+            self.line((224, 218, 234), strand, 2)
 
         # Many tapered strand strokes add direction, shine and depth.
         self.line((226, 222, 237), [(154+turn, 164), (165+turn, 137),
